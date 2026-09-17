@@ -4,8 +4,6 @@
 package clipboard
 
 import (
-	"bytes"
-	"errors"
 	"os"
 	"os/exec"
 	"strings"
