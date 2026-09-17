@@ -190,10 +190,27 @@ func main() {
 	srv := NewServer(*token)
 	mux := http.NewServeMux()
 
-	// API endpoints
-	mux.HandleFunc("/api/clip", srv.handleClip)
-	mux.HandleFunc("/api/history", srv.handleHistory)
-	mux.HandleFunc("/api/poll", srv.handlePoll)
+	// API endpoints with CORS
+	withCORS := func(h http.HandlerFunc) http.HandlerFunc {
+		return func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Access-Control-Allow-Origin", "*")
+			w.Header().Set("Access-Control-Allow-Methods", "GET, POST, OPTIONS")
+			w.Header().Set("Access-Control-Allow-Headers", "Content-Type, Authorization")
+			if r.Method == http.MethodOptions {
+				w.WriteHeader(http.StatusOK)
+				return
+			}
+			h(w, r)
+		}
+	}
+
+	mux.HandleFunc("/api/ping", withCORS(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_, _ = w.Write([]byte(`{"status":"ok","server":"omniclip"}`))
+	}))
+	mux.HandleFunc("/api/clip", withCORS(srv.handleClip))
+	mux.HandleFunc("/api/history", withCORS(srv.handleHistory))
+	mux.HandleFunc("/api/poll", withCORS(srv.handlePoll))
 
 	// Web UI static files from web.WebFS
 	fileServer := http.FileServer(http.FS(web.WebFS))

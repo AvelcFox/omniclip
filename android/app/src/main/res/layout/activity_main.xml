@@ -1,80 +1,172 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="24dp"
-    android:background="#0F172A">
+    android:background="#0F172A"
+    android:fillViewport="true">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="📋 OmniClip"
-        android:textSize="28sp"
-        android:textStyle="bold"
-        android:textColor="#F8FAFC"
-        android:layout_marginBottom="8dp" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Ultra-light Cross-Device Clipboard"
-        android:textSize="14sp"
-        android:textColor="#94A3B8"
-        android:layout_marginBottom="32dp" />
-
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="E2EE Master Passphrase"
-        android:textColor="#38BDF8"
-        android:textStyle="bold" />
-
-    <EditText
-        android:id="@+id/etPassphrase"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:inputType="textPassword"
-        android:textColor="#F8FAFC"
-        android:backgroundTint="#334155"
-        android:hint="Enter secret passphrase"
-        android:textColorHint="#64748B"
-        android:layout_marginBottom="20dp" />
+        android:orientation="vertical"
+        android:padding="20dp">
 
-    <TextView
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Server URL / Host"
-        android:textColor="#38BDF8"
-        android:textStyle="bold" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="📋 OmniClip"
+            android:textSize="26sp"
+            android:textStyle="bold"
+            android:textColor="#F8FAFC" />
 
-    <EditText
-        android:id="@+id/etServerUrl"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:inputType="textUri"
-        android:textColor="#F8FAFC"
-        android:backgroundTint="#334155"
-        android:hint="http://192.168.1.100:8080"
-        android:textColorHint="#64748B"
-        android:layout_marginBottom="32dp" />
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Синхронизация буфера обмена (E2EE)"
+            android:textSize="13sp"
+            android:textColor="#94A3B8"
+            android:layout_marginBottom="18dp" />
 
-    <Button
-        android:id="@+id/btnToggle"
-        android:layout_width="match_parent"
-        android:layout_height="52dp"
-        android:text="Start Background Sync"
-        android:backgroundTint="#38BDF8"
-        android:textColor="#0F172A"
-        android:textStyle="bold"
-        android:layout_marginBottom="16dp" />
+        <!-- Status & Ping Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#1E293B"
+            android:padding="16dp"
+            android:layout_marginBottom="16dp">
 
-    <TextView
-        android:id="@+id/tvStatus"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Status: Idle"
-        android:textColor="#22C55E"
-        android:textSize="14sp" />
+            <TextView
+                android:id="@+id/tvStatus"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="⚪ Статус: Остановлен"
+                android:textColor="#F8FAFC"
+                android:textSize="15sp"
+                android:textStyle="bold"
+                android:layout_marginBottom="10dp" />
 
-</LinearLayout>
+            <Button
+                android:id="@+id/btnTestPing"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:text="🔍 Проверить связь с сервером (Ping)"
+                android:backgroundTint="#334155"
+                android:textColor="#F8FAFC"
+                android:textSize="13sp" />
+        </LinearLayout>
+
+        <!-- Permissions Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#1E293B"
+            android:padding="16dp"
+            android:layout_marginBottom="16dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="⚙️ Разрешения (Android 10–15):"
+                android:textColor="#38BDF8"
+                android:textStyle="bold"
+                android:textSize="14sp"
+                android:layout_marginBottom="10dp" />
+
+            <Button
+                android:id="@+id/btnOpenAccessibility"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:text="♿ Включить в Спец. возможностях"
+                android:backgroundTint="#334155"
+                android:textColor="#F8FAFC"
+                android:textSize="12sp"
+                android:layout_marginBottom="8dp" />
+
+            <Button
+                android:id="@+id/btnBatteryOpt"
+                android:layout_width="match_parent"
+                android:layout_height="42dp"
+                android:text="🔋 Разрешить работу в фоне без ограничений"
+                android:backgroundTint="#334155"
+                android:textColor="#F8FAFC"
+                android:textSize="12sp" />
+        </LinearLayout>
+
+        <!-- Settings Card -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:background="#1E293B"
+            android:padding="16dp"
+            android:layout_marginBottom="20dp">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Адрес сервера / ПК:"
+                android:textColor="#94A3B8"
+                android:textSize="13sp" />
+
+            <EditText
+                android:id="@+id/etServerUrl"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:inputType="textUri"
+                android:textColor="#F8FAFC"
+                android:backgroundTint="#38BDF8"
+                android:hint="http://192.168.1.100:8080"
+                android:textColorHint="#64748B"
+                android:textSize="14sp"
+                android:layout_marginBottom="14dp" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="Ключ шифрования (E2EE):"
+                android:textColor="#94A3B8"
+                android:textSize="13sp" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="horizontal">
+
+                <EditText
+                    android:id="@+id/etPassphrase"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:inputType="textPassword"
+                    android:textColor="#F8FAFC"
+                    android:backgroundTint="#38BDF8"
+                    android:hint="Секретный пароль"
+                    android:textColorHint="#64748B"
+                    android:textSize="14sp" />
+
+                <Button
+                    android:id="@+id/btnGenerateKey"
+                    android:layout_width="wrap_content"
+                    android:layout_height="40dp"
+                    android:text="🎲"
+                    android:backgroundTint="#334155"
+                    android:textColor="#38BDF8" />
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- Main Action Button -->
+        <Button
+            android:id="@+id/btnToggle"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="🚀 Запустить синхронизацию"
+            android:backgroundTint="#38BDF8"
+            android:textColor="#0F172A"
+            android:textStyle="bold"
+            android:textSize="15sp"
+            android:layout_marginBottom="16dp" />
+
+    </LinearLayout>
+</ScrollView>

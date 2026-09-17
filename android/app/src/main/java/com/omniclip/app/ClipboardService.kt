@@ -3,11 +3,14 @@ package com.omniclip.app
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.os.Build
 import android.os.IBinder
 import android.util.Log
@@ -27,6 +30,30 @@ class ClipboardService : Service() {
     private var serverUrl = ""
     private var isRunning = false
 
+    private val receiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            when (intent?.action) {
+                "com.omniclip.CLIPBOARD_COPIED" -> {
+                    val text = intent.getStringExtra("copied_text") ?: return
+                    val hash = sha256(text)
+                    if (hash != lastHash) {
+                        lastHash = hash
+                        onLocalClipCopied(text, hash)
+                    }
+                }
+                "com.omniclip.MANUAL_SEND" -> {
+                    val text = intent.getStringExtra("text") ?: return
+                    val hash = sha256(text)
+                    lastHash = hash
+                    onLocalClipCopied(text, hash)
+                }
+                "com.omniclip.ACTION_MANUAL_PULL" -> {
+                    pullLatestClipNow()
+                }
+            }
+        }
+    }
+
     override fun onCreate() {
         super.onCreate()
         clipboardManager = getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -34,21 +61,37 @@ class ClipboardService : Service() {
 
         val prefs = getSharedPreferences("omniclip_prefs", Context.MODE_PRIVATE)
         val pass = prefs.getString("passphrase", "") ?: ""
-        serverUrl = prefs.getString("server_url", "http://10.0.2.2:8080") ?: ""
+        serverUrl = prefs.getString("server_url", "http://192.168.1.100:8080")?.trimEnd('/') ?: ""
         if (pass.isNotEmpty()) {
             e2ee = E2EESecurity(pass)
         }
 
+        // Standard listener (works when app is in foreground)
         clipboardManager.addPrimaryClipChangedListener {
-            val clip = clipboardManager.primaryClip
-            if (clip != null && clip.itemCount > 0) {
-                val text = clip.getItemAt(0).text?.toString() ?: ""
-                val hash = sha256(text)
-                if (text.isNotEmpty() && hash != lastHash) {
-                    lastHash = hash
-                    onLocalClipCopied(text, hash)
+            try {
+                val clip = clipboardManager.primaryClip
+                if (clip != null && clip.itemCount > 0) {
+                    val text = clip.getItemAt(0).text?.toString() ?: ""
+                    val hash = sha256(text)
+                    if (text.isNotEmpty() && hash != lastHash) {
+                        lastHash = hash
+                        onLocalClipCopied(text, hash)
+                    }
                 }
+            } catch (e: Exception) {
+                // Background reading blocked on Android 10+ without Accessibility
             }
+        }
+
+        val filter = IntentFilter().apply {
+            addAction("com.omniclip.CLIPBOARD_COPIED")
+            addAction("com.omniclip.MANUAL_SEND")
+            addAction("com.omniclip.ACTION_MANUAL_PULL")
+        }
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            registerReceiver(receiver, filter, Context.RECEIVER_NOT_EXPORTED)
+        } else {
+            registerReceiver(receiver, filter)
         }
 
         isRunning = true
@@ -62,7 +105,7 @@ class ClipboardService : Service() {
                 val encrypted = security.encrypt(text)
                 val json = JSONObject().apply {
                     put("id", System.currentTimeMillis().toString())
-                    put("device_id", "android_" + Build.MODEL)
+                    put("device_id", "android_" + Build.MODEL.replace(" ", "_"))
                     put("device_name", Build.MODEL)
                     put("encrypted_payload", encrypted)
                     put("content_hash", hash)
@@ -78,10 +121,31 @@ class ClipboardService : Service() {
                     connectTimeout = 3000
                 }
                 OutputStreamWriter(conn.outputStream).use { it.write(json.toString()) }
-                conn.responseCode
+                val code = conn.responseCode
                 conn.disconnect()
+                Log.d("OmniClip", "Sent clip to server, response: $code")
             } catch (e: Exception) {
                 Log.e("OmniClip", "Failed to send clip: ${e.message}")
+            }
+        }
+    }
+
+    private fun pullLatestClipNow() {
+        val security = e2ee ?: return
+        scope.launch {
+            try {
+                val url = URL("$serverUrl/api/history?limit=1")
+                val conn = (url.openConnection() as HttpURLConnection).apply {
+                    requestMethod = "GET"
+                    connectTimeout = 4000
+                }
+                if (conn.responseCode == 200) {
+                    val body = conn.inputStream.bufferedReader().readText()
+                    handleIncomingClips(body)
+                }
+                conn.disconnect()
+            } catch (e: Exception) {
+                Log.e("OmniClip", "Manual pull failed: ${e.message}")
             }
         }
     }
@@ -99,7 +163,6 @@ class ClipboardService : Service() {
                     if (conn.responseCode == 200) {
                         val body = conn.inputStream.bufferedReader().readText()
                         if (body != "[]") {
-                            // Parse incoming clips and update system clipboard
                             handleIncomingClips(body)
                         }
                     }
@@ -118,7 +181,7 @@ class ClipboardService : Service() {
             for (i in 0 until arr.length()) {
                 val obj = arr.getJSONObject(i)
                 val deviceId = obj.optString("device_id")
-                if (deviceId.startsWith("android_" + Build.MODEL)) continue
+                if (deviceId.startsWith("android_" + Build.MODEL.replace(" ", "_"))) continue
 
                 val enc = obj.getString("encrypted_payload")
                 val text = security.decrypt(enc)
@@ -148,16 +211,44 @@ class ClipboardService : Service() {
             val mgr = getSystemService(NotificationManager::class.java)
             mgr.createNotificationChannel(channel)
         }
-        return Notification.Builder(this, channelId)
-            .setContentTitle("OmniClip Active")
-            .setContentText("Listening for clipboard changes...")
-            .setSmallIcon(android.R.drawable.ic_menu_agenda)
-            .build()
+
+        // Action intent for manual pull
+        val pullIntent = Intent("com.omniclip.ACTION_MANUAL_PULL").apply { setPackage(packageName) }
+        val pullPendingIntent = PendingIntent.getBroadcast(
+            this, 1, pullIntent,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+        )
+
+        val openAppIntent = Intent(this, MainActivity::class.java)
+        val openAppPendingIntent = PendingIntent.getActivity(
+            this, 0, openAppIntent,
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) PendingIntent.FLAG_IMMUTABLE else 0
+        )
+
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            Notification.Builder(this, channelId)
+                .setContentTitle("OmniClip Active")
+                .setContentText("Синхронизация буфера активна")
+                .setSmallIcon(R.drawable.ic_launcher)
+                .setContentIntent(openAppPendingIntent)
+                .addAction(android.R.drawable.ic_menu_rotate, "📥 Забрать с ПК", pullPendingIntent)
+                .build()
+        } else {
+            Notification.Builder(this)
+                .setContentTitle("OmniClip Active")
+                .setContentText("Синхронизация буфера активна")
+                .setSmallIcon(R.drawable.ic_launcher)
+                .setContentIntent(openAppPendingIntent)
+                .build()
+        }
     }
 
     override fun onDestroy() {
         super.onDestroy()
         isRunning = false
+        try {
+            unregisterReceiver(receiver)
+        } catch (e: Exception) {}
         scope.cancel()
     }
 
