@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OmniClip - Cloud History</title>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <span class="icon">📋</span>
+                <h1>OmniClip</h1>
+            </div>
+            <div class="security-badge">E2EE Protected</div>
+        </header>
+
+        <section class="auth-box" id="authBox">
+            <label for="passphrase">Master Passphrase (E2EE):</label>
+            <div class="input-row">
+                <input type="password" id="passphrase" placeholder="Enter encryption passphrase...">
+                <button id="btnUnlock">Unlock History</button>
+            </div>
+            <p class="hint">Your password decrypts clips locally in your browser. The server never sees your unencrypted data.</p>
+        </section>
+
+        <main id="mainContent" class="hidden">
+            <section class="new-clip">
+                <textarea id="clipInput" placeholder="Paste or type text here to send to all your devices..."></textarea>
+                <div class="actions">
+                    <button id="btnSend" class="btn-primary">Send to All Devices</button>
+                </div>
+            </section>
+
+            <section class="history-section">
+                <div class="history-header">
+                    <h2>Synced History</h2>
+                    <button id="btnRefresh" class="btn-secondary">Refresh</button>
+                </div>
+                <div id="clipsList" class="clips-list">
+                    <div class="empty-state">No clips found in history.</div>
+                </div>
+            </section>
+        </main>
+    </div>
+    <script src="/static/app.js"></script>
+</body>
+</html>

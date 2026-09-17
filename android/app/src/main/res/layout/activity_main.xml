@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="24dp"
+    android:background="#0F172A">
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="📋 OmniClip"
+        android:textSize="28sp"
+        android:textStyle="bold"
+        android:textColor="#F8FAFC"
+        android:layout_marginBottom="8dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Ultra-light Cross-Device Clipboard"
+        android:textSize="14sp"
+        android:textColor="#94A3B8"
+        android:layout_marginBottom="32dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="E2EE Master Passphrase"
+        android:textColor="#38BDF8"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/etPassphrase"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textPassword"
+        android:textColor="#F8FAFC"
+        android:backgroundTint="#334155"
+        android:hint="Enter secret passphrase"
+        android:textColorHint="#64748B"
+        android:layout_marginBottom="20dp" />
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Server URL / Host"
+        android:textColor="#38BDF8"
+        android:textStyle="bold" />
+
+    <EditText
+        android:id="@+id/etServerUrl"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:inputType="textUri"
+        android:textColor="#F8FAFC"
+        android:backgroundTint="#334155"
+        android:hint="http://192.168.1.100:8080"
+        android:textColorHint="#64748B"
+        android:layout_marginBottom="32dp" />
+
+    <Button
+        android:id="@+id/btnToggle"
+        android:layout_width="match_parent"
+        android:layout_height="52dp"
+        android:text="Start Background Sync"
+        android:backgroundTint="#38BDF8"
+        android:textColor="#0F172A"
+        android:textStyle="bold"
+        android:layout_marginBottom="16dp" />
+
+    <TextView
+        android:id="@+id/tvStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Status: Idle"
+        android:textColor="#22C55E"
+        android:textSize="14sp" />
+
+</LinearLayout>

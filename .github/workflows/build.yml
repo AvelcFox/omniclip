@@ -1,0 +1,67 @@
+name: Build OmniClip (Desktop & Android)
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-desktop:
+    name: Build Desktop (Windows & Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+
+      - name: Build Windows Binaries
+        run: |
+          mkdir -p bin
+          GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -o bin/omniclip-client.exe cmd/client/main.go
+          GOOS=windows GOARCH=amd64 go build -ldflags="-s -w" -o bin/omniclip-server.exe cmd/server/main.go
+
+      - name: Build Linux Binaries
+        run: |
+          GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o bin/omniclip-client cmd/client/main.go
+          GOOS=linux GOARCH=amd64 go build -ldflags="-s -w" -o bin/omniclip-server cmd/server/main.go
+
+      - name: Upload Desktop Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: omniclip-desktop-binaries
+          path: bin/*
+
+  build-android:
+    name: Build Android APK (Headless, No Studio)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Java JDK
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v3
+
+      - name: Accept Android Licenses
+        run: yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses || true
+
+      - name: Build Android APK
+        working-directory: android
+        run: gradle assembleDebug --stacktrace
+
+      - name: Upload Android APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: omniclip-android-apk
+          path: android/app/build/outputs/apk/debug/*.apk
