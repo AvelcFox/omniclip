@@ -111,7 +111,7 @@ class ClipboardService : Service() {
         }
     }
 
-    private fun handleIncomingClips(jsonArrayStr: String) {
+    private suspend fun handleIncomingClips(jsonArrayStr: String) {
         val security = e2ee ?: return
         try {
             val arr = org.json.JSONArray(jsonArrayStr)
