@@ -1,0 +1,9 @@
+{
+  "device_id": "your-device-id",
+  "device_name": "My Device",
+  "mode": "p2p",
+  "e2ee_passphrase": "",
+  "server_url": "",
+  "server_token": "",
+  "bluetooth_mac": ""
+}
